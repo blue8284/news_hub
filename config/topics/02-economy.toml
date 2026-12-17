@@ -1,0 +1,13 @@
+id = "economy"
+name = "Kinh tế & Thị trường"
+tag = "Kinh tế"
+icon = "chart"
+color = "blue"
+queries = ["lãi suất chứng khoán thị trường Việt Nam"]
+lookback_hours = 168
+rss = [{ url = "https://vnexpress.net/rss/kinh-doanh.rss", publisher = "VnExpress" }, { url = "https://thanhnien.vn/rss/kinh-te.rss" }]
+
+[tags]
+"Kinh tế/Thị trường/Chứng khoán" = ["chứng khoán", "cổ phiếu", "vn-index"]
+"Kinh tế/Vĩ mô/Lãi suất" = ["lãi suất", "ngân hàng trung ương"]
+"Kinh tế/Thị trường/Vàng" = ["giá vàng", "vàng miếng"]
