@@ -1,0 +1,186 @@
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+{% if name == 'radar' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+{% elif name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="1.1"/><rect x="14" y="3" width="7" height="7" rx="1.1"/><rect x="3" y="14" width="7" height="7" rx="1.1"/><rect x="14" y="14" width="7" height="7" rx="1.1"/>
+{% elif name == 'clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{% elif name == 'cpu' %}<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="10" y="10" width="4" height="4" rx=".5"/>
+{% elif name == 'chart' %}<path d="M3 17l6-6 4 4 7-8m-5 0h5v5"/>
+{% elif name == 'globe' %}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>
+{% elif name == 'leaf' %}<path d="M20 4c-6 0-13 2-13 9a5 5 0 0 0 5 5c7 0 8-8 8-14ZM4 20l11-11"/>
+{% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/>
+{% elif name == 'arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% elif name == 'external' %}<path d="M8 16 17 7M8 7h9v9"/>
+{% elif name == 'calendar' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>
+{% elif name == 'spark' %}<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/>
+{% elif name == 'layers' %}<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>
+{% elif name == 'news' %}<path d="M6 19h13a2 2 0 0 0 2-2V5H7v12a2 2 0 0 1-4 0V9h4m3-1h7m-7 4h7m-7 4h4"/>
+{% elif name == 'menu' %}<path d="M4 6h16M4 12h16M4 18h16"/>
+{% elif name == 'close' %}<path d="m6 6 12 12M18 6 6 18"/>
+{% else %}<path d="m6 9 6 6 6-6"/>
+{% endif %}</svg>
+{%- endmacro %}
+{% macro topic_icon(topic, size=19) %}<span class="topic-icon tone-{{ topic.color|default('mint') }}">{{ icon(topic.icon|default('news'), size) }}</span>{% endmacro %}
+{% macro tags(items) %}
+<div class="tags">{% for tag in items %}
+<a href="{{ url_for('dashboard', topic=selected or None, tag=tag, q=query or None, since=since or None, view='latest' if latest else None) }}" title="{{ tag }}">{{ tag.replace('/', ' / ') }}</a>
+{% endfor %}</div>
+{% endmacro %}
+{% macro citation(article, number) %}
+<a class="citation" href="{{ article.url }}" target="_blank" rel="noopener" aria-label="Nguồn {{ number }} · {{ article.publisher }}" title="{{ article.publisher }}">{{ number }}</a>
+{% endmacro %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Bản tin cá nhân theo chủ đề, có tóm tắt và dẫn nguồn.">
+  <title>News Hub · Bản tin cá nhân</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh điều hướng">
+    <a class="brand" href="/"><span class="brand-icon">{{ icon('radar', 24) }}</span><span><strong>News Hub</strong><small>Bản tin cá nhân</small></span></a>
+    <nav>
+      <p class="nav-heading">BẢN TIN</p>
+      <a class="nav-link {{ 'active' if not latest and not selected }}" href="/" {% if not latest and not selected %}aria-current="page"{% endif %}>{{ icon('grid', 18) }} Tổng quan</a>
+      <a class="nav-link {{ 'active' if latest and not selected }}" href="{{ url_for('dashboard', view='latest') }}" {% if latest and not selected %}aria-current="page"{% endif %}>{{ icon('clock', 18) }} Tin mới nhất</a>
+      <p class="nav-heading topics-heading">THEO DÕI</p>
+      {% for topic in topics %}
+      <a class="nav-link topic-nav {{ 'active' if selected == topic.id }}" href="{{ url_for('dashboard', topic=topic.id) }}" {% if selected == topic.id %}aria-current="page"{% endif %}>
+        <span class="topic-dot tone-{{ topic.color|default('mint') }}"></span><span>{{ topic.name }}</span><small>{{ counts[topic.id] }}</small>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-status">
+      <span class="status-light {{ 'warning' if status.attempted_at and status.errors }}"></span>
+      <div>
+        <strong>{% if not status.attempted_at %}Đang chờ lấy tin{% elif status.sources_ok == 0 %}Nguồn tạm gián đoạn{% elif status.errors %}Cập nhật một phần{% else %}Nguồn hoạt động{% endif %}</strong>
+        <small>{{ (status.attempted_at|date_label) if status.attempted_at else 'Bản tin cá nhân' }}</small>
+      </div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="sidebar">{{ icon('menu') }}</button>
+      <span class="breadcrumb">{{ topic_map[selected].name if selected else 'Tin mới nhất' if latest else 'Tổng quan' }}</span>
+      <form class="search" method="get" action="/">
+        {% if selected %}<input type="hidden" name="topic" value="{{ selected }}">{% endif %}
+        {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
+        {% if latest %}<input type="hidden" name="view" value="latest">{% endif %}
+        {% if since %}<input type="hidden" name="since" value="{{ since }}">{% endif %}
+        <button type="submit" aria-label="Tìm kiếm">{{ icon('search', 19) }}</button>
+        <input id="search" name="q" value="{{ query }}" maxlength="150" placeholder="Tìm bài viết, chủ đề…" aria-label="Tìm bài viết, chủ đề">
+        <kbd>/</kbd>
+      </form>
+      <div class="top-date">{{ icon('calendar', 17) }} <time>{{ date_label }}</time></div>
+    </header>
+    <main class="main">
+      {% if not latest and not filtered %}
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-content">
+          <p class="hero-date"><span class="status-light"></span>{{ date_label }}</p>
+          <h1 id="page-title">Bản tin của bạn</h1>
+          <p>Tin đáng chú ý từ các chủ đề bạn theo dõi,<br class="wide-only"> với tóm tắt và nguồn để đọc sâu hơn.</p>
+          <a class="primary" href="#highlights">Xem tin nổi bật {{ icon('arrow', 17) }}</a>
+        </div>
+      </section>
+      <section class="stats" aria-label="Số liệu bản tin">
+        <div><span>{{ icon('layers', 19) }}</span><div><strong>{{ topics|length }}</strong><small>Chủ đề theo dõi</small></div></div>
+        <div><span>{{ icon('news', 19) }}</span><div><strong>{{ total }}</strong><small>Bài báo trong kỳ</small></div></div>
+        <div><span>{{ icon('globe', 19) }}</span><div><strong>{{ publishers }}</strong><small>Nguồn đưa tin</small></div></div>
+      </section>
+      {% else %}
+      <section class="page-heading">
+        <h1>{{ 'Tin mới nhất' if latest else topic_map[selected].name if selected else 'Kết quả tìm kiếm' }}</h1>
+        <p>{{ articles|length }} bài báo{% if query %} khớp với “{{ query }}”{% endif %}{% if selected_tag %} · {{ selected_tag.replace('/', ' / ') }}{% endif %}</p>
+      </section>
+      {% endif %}
+
+      <div class="filters" aria-label="Lọc tin">
+        <div class="topic-filters">
+          <a class="{{ 'chosen' if not selected }}" href="{{ url_for('dashboard', q=query or None, since=since or None, view='latest' if latest else None) }}">Tất cả</a>
+          {% for topic in topics %}
+          <a class="{{ 'chosen' if selected == topic.id }}" href="{{ url_for('dashboard', topic=topic.id, q=query or None, since=since or None, view='latest' if latest else None) }}"><span class="topic-dot tone-{{ topic.color|default('mint') }}"></span>{{ topic.name }}</a>
+          {% endfor %}
+        </div>
+        <form class="period" method="get" action="/">
+          {% if selected %}<input type="hidden" name="topic" value="{{ selected }}">{% endif %}
+          {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if latest %}<input type="hidden" name="view" value="latest">{% endif %}
+          {{ icon('calendar', 16) }}
+          <select name="since" aria-label="Khoảng thời gian">
+            <option value="">Mọi thời điểm</option>
+            <option value="1" {{ 'selected' if since == '1' }}>24 giờ qua</option>
+            <option value="3" {{ 'selected' if since == '3' }}>3 ngày qua</option>
+            <option value="7" {{ 'selected' if since == '7' }}>7 ngày qua</option>
+          </select>
+          <noscript><button type="submit">Lọc</button></noscript>
+        </form>
+      </div>
+
+      {% if latest %}
+      <section class="all-articles" aria-label="Danh sách tin">
+        {% for article in articles %}
+        <article class="panel article-full">
+          <div class="article-label">{{ topic_icon(article.display_topic, 16) }}<span>{{ article.publisher }} · {{ article.published|date_label }}</span></div>
+          <h2><a href="{{ article.url }}" target="_blank" rel="noopener">{{ article.title }} {{ icon('external', 18) }}</a></h2>
+          <p>{% if article.summary %}{{ article.summary }}{% else %}Bài này hiện chỉ có tiêu đề từ nguồn RSS.{% endif %}</p>
+          {{ tags(article.display_tags) }}
+        </article>
+        {% else %}<p class="empty panel">Chưa có bài báo trong phạm vi này. <a href="{{ url_for('dashboard', view='latest') }}">Xóa bộ lọc</a></p>{% endfor %}
+      </section>
+      {% else %}
+      <div class="content-grid">
+        <section id="highlights" aria-labelledby="highlights-heading">
+          <div class="section-heading"><span class="heading-icon">{{ icon('spark', 19) }}</span><div><h2 id="highlights-heading">Chủ đề nổi bật</h2><p>Diễn biến chính và các bài báo liên quan</p></div></div>
+          {% for group in groups %}
+          {% set lead = group[0] %}
+          {% set excerpts = group|story_excerpt %}
+          <article class="panel story">
+            <div class="story-meta">
+              <div class="article-label">{{ topic_icon(lead.display_topic, 17) }}<span class="tone-{{ lead.display_topic.color|default('mint') }}">{{ lead.display_topic.name }}</span></div>
+              <span>{{ icon('layers', 15) }} {{ group|length }} bài liên quan</span>
+            </div>
+            <h3>{{ lead.title }}</h3>
+            {% for number, article in excerpts %}
+          <p class="summary">{% if not loop.first %}<strong>{{ article.publisher }}</strong> · {% endif %}{% if article.summary %}{{ article.summary }}{% else %}Bài này hiện chỉ có tiêu đề từ nguồn RSS.{% endif %} {{ citation(article, number) }}</p>
+          {% endfor %}
+            {{ tags(lead.display_tags) }}
+            <details class="sources">
+              <summary>{{ icon('news', 17) }} <span>Xem {{ group|length }} bài dẫn nguồn</span>{{ icon('chevron', 16) }}</summary>
+              <ol>
+                {% for article in group %}
+                <li>
+                  <a href="{{ article.url }}" rel="noopener" target="_blank"><span class="source-number">{{ loop.index }}</span><span>{{ article.title }}<small>{{ article.publisher }} · {{ article.published|date_label }}</small></span>{{ icon('external', 16) }}</a>
+                  {% if article.summary %}<p>{{ article.summary }}</p>{% endif %}
+                </li>
+                {% endfor %}
+              </ol>
+            </details>
+          </article>
+          {% else %}<div class="empty panel">{% if filtered %}Chưa có bài phù hợp. <a href="/">Xóa bộ lọc</a>{% else %}Chưa có bài báo. Tin sẽ xuất hiện sau khi hệ thống lấy dữ liệu từ các nguồn đã cấu hình.{% endif %}</div>{% endfor %}
+        </section>
+        <section aria-labelledby="latest-heading">
+          <div class="section-heading rail-heading"><span class="heading-icon">{{ icon('clock', 19) }}</span><div><h2 id="latest-heading">Tin mới nhất</h2><p>Theo thời gian đăng</p></div></div>
+          <div class="panel latest">
+            {% for article in articles[:7] %}
+            <a class="latest-item" href="{{ article.url }}" target="_blank" rel="noopener">
+              {{ topic_icon(article.display_topic, 16) }}
+              <span class="latest-copy"><small>{{ article.publisher }} · {{ article.published|date_label }}</small><strong>{{ article.title }}</strong></span>
+              <span class="latest-arrow">{{ icon('external', 16) }}</span>
+            </a>
+            {% else %}<p class="empty">Chưa có tin mới.</p>{% endfor %}
+            {% if articles %}<a class="all-link" href="{{ url_for('dashboard', view='latest', topic=selected or None, q=query or None, tag=selected_tag or None, since=since or None) }}">Xem tất cả bài báo {{ icon('arrow', 16) }}</a>{% endif %}
+          </div>
+        </section>
+      </div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+id = "energy"
+name = "Khí hậu & Năng lượng"
+tag = "Khí hậu"
+icon = "leaf"
+color = "amber"
+queries = ["năng lượng tái tạo điện gió điện mặt trời", "biến đổi khí hậu Việt Nam"]
+lookback_hours = 168
+rss = [
+  { url = "https://vnexpress.net/rss/khoa-hoc.rss", publisher = "VnExpress", match = ["khí hậu", "năng lượng", "phát thải", "điện mặt trời", "nhiệt độ"] },
+]
+
+[tags]
+"Khí hậu/Năng lượng/Tái tạo" = ["tái tạo", "điện mặt trời", "điện gió"]
+"Khí hậu/Môi trường/Phát thải" = ["phát thải", "carbon", "khí nhà kính"]

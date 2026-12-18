@@ -1,0 +1,13 @@
+id = "world"
+name = "Thế giới"
+tag = "Thế giới"
+icon = "globe"
+color = "violet"
+queries = ["tin quốc tế ngoại giao thế giới"]
+lookback_hours = 168
+rss = [{ url = "https://vnexpress.net/rss/the-gioi.rss", publisher = "VnExpress" }, { url = "https://tuoitre.vn/rss/the-gioi.rss" }]
+
+[tags]
+"Thế giới/Ngoại giao" = ["ngoại giao", "hội đàm", "hội nghị"]
+"Thế giới/Châu Á" = ["châu á", "trung quốc", "nhật bản", "hàn quốc"]
+"Thế giới/Châu Âu" = ["châu âu", "liên minh châu âu", "brussels"]

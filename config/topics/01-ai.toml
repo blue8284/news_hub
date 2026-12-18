@@ -1,0 +1,16 @@
+id = "ai"
+name = "AI & Công nghệ"
+tag = "Công nghệ/AI"
+icon = "cpu"
+color = "mint"
+queries = ["trí tuệ nhân tạo AI", "OpenAI ChatGPT Gemini"]
+lookback_hours = 168
+rss = [
+  { url = "https://tuoitre.vn/rss/cong-nghe.rss", match = ["trí tuệ nhân tạo", "ai", "openai", "gemini", "chatgpt"] },
+  { url = "https://vnexpress.net/rss/so-hoa.rss", publisher = "VnExpress", match = ["trí tuệ nhân tạo", "openai", "gemini", "chatgpt", "mô hình ai"] },
+]
+
+[tags]
+"Công nghệ/AI/Mô hình" = ["mô hình", "gemini", "chatgpt", "claude"]
+"Công nghệ/AI/Ứng dụng" = ["ứng dụng", "trợ lý", "chatbot"]
+"Công nghệ/AI/Chính sách" = ["luật", "quy định", "bản quyền"]
